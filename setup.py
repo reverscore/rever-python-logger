@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="rever-python-logger",
-    version="0.1.0",
+    version="0.2.0",
     url="http://github.com/reverscore/rever-python-logger",
     license="MIT",
     description="Logger library used in Rever",
