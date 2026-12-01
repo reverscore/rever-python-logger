@@ -1,5 +1,6 @@
 import copy
 import logging.config
+import threading
 import traceback
 from pythonjsonlogger import jsonlogger
 import os
@@ -49,17 +50,17 @@ class Logger:
         if ENVIRONMENT == 'dev' or ENVIRONMENT == 'test':
            LOGGING_CONFIG['loggers'][self.logger_name] = { 'level': 'INFO', 'handlers': ['console'], 'propagate': False }
 
-        self.logId = None
+        self._log_id = threading.local()
         self.service_name = service_name
         self.environment = ENVIRONMENT
         logging.config.dictConfig(LOGGING_CONFIG)
         self.log = logging.getLogger(self.logger_name)
 
     def setLogId(self, logId):
-        self.logId = logId
+        self._log_id.value = logId
 
     def getLogId(self):
-        return self.logId
+        return getattr(self._log_id, 'value', None)
 
     def setLogLevel(self, level):
         self.log.setLevel(level)
@@ -69,7 +70,7 @@ class Logger:
             'metadata': metadata,
             'service': self.service_name,
             'environment': self.environment,
-            'logId': self.logId,
+            'logId': self.getLogId(),
             'level': level
         }
 
